@@ -1,36 +1,27 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 
-// Inputdagi matnni saqlash
-const newTask = ref('')
+interface Task {
+    id: number
+    text: string
+}
 
-// Rasmda ko'rsatilgan boshlang'ich vazifalar ro'yxati
-const tasks = ref([
-    { id: 1, text: 'I will wake up at 8 in the morning' },
-    { id: 2, text: 'I will practice html for 1 hour' },
-    { id: 3, text: 'I will give time for 2 hours css' },
-    { id: 4, text: 'Then I will have breakfast' }
-])
+const newTask = ref<string>('')
+const tasks = ref<Task[]>([])
 
-// Vazifa qo'shish funksiyasi
 const addTask = () => {
     const trimmedText = newTask.value.trim()
-
-    // 5-talab: Input bo'sh bo'lsa ro'yxatga qo'shilmaydi
     if (!trimmedText) return
 
-    // 3-talab: Yangi ma'lumot ro'yxatning yuqorisidan (boshidan) qo'shiladi
     tasks.value.unshift({
         id: Date.now(),
         text: trimmedText
     })
 
-    // 4-talab: Ma'lumot qo'shilgandan so'ng input yana bo'sh bo'ladi
     newTask.value = ''
 }
 
-// 6-talab: O'chirish tugmasi bosilganda o'sha qator o'chiriladi
-const deleteTask = (id) => {
+const deleteTask = (id: number) => {
     tasks.value = tasks.value.filter((task) => task.id !== id)
 }
 </script>
@@ -38,22 +29,20 @@ const deleteTask = (id) => {
 <template>
     <div class="page-wrapper">
         <div class="todo-container">
-            <!-- Yuqori qism: Input va Add tugmasi -->
             <div class="input-group">
                 <input
                     type="text"
                     v-model="newTask"
                     @keyup.enter="addTask"
-                    placeholder="Yangi vazifa kiriting..."
+                    placeholder="Input the the task"
                 />
                 <button @click="addTask">Add</button>
             </div>
 
-            <!-- Vazifalar ro'yxati -->
-            <ul class="todo-list">
+            <ul v-if="tasks.length > 0" class="todo-list">
                 <li v-for="task in tasks" :key="task.id" class="todo-item">
                     <span>{{ task.text }}</span>
-                    <button @click="deleteTask(task.id)" class="delete-btn" title="O'chirish">
+                    <button @click="deleteTask(task.id)" class="delete-btn" title="Delete">
                         <svg
                             xmlns="http://w3.org"
                             width="16"
@@ -76,104 +65,105 @@ const deleteTask = (id) => {
 </template>
 
 <style>
-/* Sahifa chetlaridagi oq bo'shliqlarni yo'qotish */
 body {
     margin: 0;
     padding: 0;
+    background-color: #ffffff;
 }
 </style>
 
 <style scoped>
 .page-wrapper {
-    background-color: #3b82f6;
+    background-color: #ffffff;
     min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
+    padding: 40px 60px;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .todo-container {
     background: #ffffff;
     width: 100%;
-    max-width: 500px;
-    padding: 30px;
-    border-radius: 10px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 20px 24px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .input-group {
     display: flex;
-    gap: 15px;
-    margin-bottom: 28px;
+    align-items: center;
+    gap: 10px;
 }
 
 .input-group input {
     flex: 1;
-    padding: 12px 15px;
-    border: 1.5px solid #93c5fd;
-    border-radius: 6px;
-    font-size: 16px;
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 15px;
     outline: none;
-    color: #374151;
+    color: #212529;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
 
 .input-group input:focus {
-    border-color: #3b82f6;
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
 }
 
 .input-group button {
-    background-color: #5b9bd5;
-    color: white;
+    background-color: #0d6efd;
+    color: #ffffff;
     border: none;
-    padding: 12px 26px;
-    border-radius: 6px;
-    font-size: 16px;
-    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: 400;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background-color 0.15s ease-in-out;
 }
 
 .input-group button:hover {
-    background-color: #3b82f6;
+    background-color: #0b5ed7;
 }
 
 .todo-list {
     list-style: none;
     padding: 0;
-    margin: 0;
+    margin: 20px 0 0 0;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
 .todo-item {
-    background-color: #eef2f6;
-    border: 1px solid #e2e8f0;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
     padding: 10px 14px;
-    border-radius: 6px;
+    border-radius: 4px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-size: 15px;
-    color: #4b5563;
+    color: #212529;
 }
-
 .delete-btn {
-    background-color: #2b549e;
-    color: white;
+    background-color: #0d6efd;
+    color: #ffffff;
     border: none;
-    width: 34px;
-    height: 34px;
-    border-radius: 5px;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
     cursor: pointer;
     display: flex;
     justify-content: center;
     align-items: center;
-    transition: background 0.2s;
+    transition: background-color 0.15s ease-in-out;
 }
+
 .delete-btn:hover {
-    background-color: #dc2626;
+    background-color: #dc3545;
 }
 </style>
